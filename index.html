@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Sistema para Gestão de Competências e Jornadas de Aprendizagem
-  Protótipo versão 0.43.1, de 11/07/2026.
+  Protótipo versão 0.43.3, de 11/07/2026.
   Metodologia e ferramenta criada por Rodrigo Mota Narcizo para a rede Conexão Inovação Pública.
   Licenciado sob CC BY-NC-SA 4.0. Contato: rede@conexaoinovacaopublica.org
   ATENÇÃO: versão protótipo, em validação. Não usar como sistema de produção.
@@ -88,7 +88,7 @@
 
   /* ---- nav ---- */
   nav.tabs{display:flex;gap:0;background:transparent;border:0;border-bottom:1px solid var(--rule);
-    padding:0;margin:0 0 22px;overflow-x:auto}
+    padding:0;margin:0 0 22px;flex-wrap:wrap;row-gap:2px}
   nav.tabs::-webkit-scrollbar{display:none}
   nav.tabs button{border:0;background:transparent;color:var(--muted);
     padding:11px 2px;margin-right:22px;border-radius:0;font-size:13.5px;font-weight:550;
@@ -370,7 +370,8 @@
       <p>contato: <a href="mailto:rede@conexaoinovacaopublica.org">rede@conexaoinovacaopublica.org</a></p>
     </div>
     <div class="spacer"></div>
-    <button class="btn sm ghost" id="btn-help" type="button">Como funciona</button>
+    <a class="btn sm primary" id="btn-feedback" href="https://form.typeform.com/to/T7VIcEwd" target="_blank" rel="noopener">Dar feedback</a>
+    <button class="btn sm ghost" id="btn-help" type="button">Tutorial</button>
   </header>
 
   <div id="rolebar"></div>
@@ -384,7 +385,7 @@
 <script>
 "use strict";
 /* fonte única da versão: o rodapé é renderizado daqui, para a data não travar */
-const APP_VERSAO = '0.43.1';
+const APP_VERSAO = '0.43.3';
 const APP_DATA   = '2026-07-10'; // data desta versão
 /* =========================================================================
    Gestão de Competências ancorada em Entregas
@@ -1194,8 +1195,7 @@ const VIEWS = [
   {id:'cursos',    label:'Cursos',   ic:'book', fn:viewCursos},
   {id:'eventos',   label:'Eventos',  ic:'tag',  fn:viewEventos},
   {id:'relatorios',label:'Relatórios',ic:'book', fn:viewRelatorios},
-  {id:'tutorial',  label:'Tutorial', ic:'spark',fn:viewTutorial},
-  {id:'feedback',  label:'Feedback', ic:'edit', fn:viewFeedback},
+  {id:'tutorial',  label:'Tutorial', ic:'spark',fn:viewTutorial, oculta:true},
   {id:'dados',     label:'Dados',    ic:'data', fn:viewDados},
 ];
 const state = {view:'dashboard', editing:null, busca:null, ponte:null, buscaComp:null, evpRitmo:null, plano:null, rel:null, contestando:false, propondo:null, assistMode:'entrega', assistEntrega:null};
@@ -1228,8 +1228,8 @@ let sessao = {papel:null, pessoaId:null}; // papel legado; hoje o que vale e pes
 function loadSessao(){ try{ const r=localStorage.getItem(SESS_KEY); if(r) sessao=JSON.parse(r); }catch(e){} }
 function saveSessao(){ try{ localStorage.setItem(SESS_KEY, JSON.stringify(sessao)); }catch(e){} }
 function pessoaSessao(){ return sessao.pessoaId ? store.pessoas.find(p=>p.id===sessao.pessoaId) : null; }
-function setPapel(papel, pessoaId){ sessao={papel, pessoaId:pessoaId||null}; saveSessao(); state.view='dashboard'; boot(); }
-function entrarComo(pessoaId){ sessao={papel:'pessoa', pessoaId}; saveSessao(); state.view='dashboard'; state.plano=null; boot(); }
+function setPapel(papel, pessoaId){ sessao={papel, pessoaId:pessoaId||null}; saveSessao(); state.view='tutorial'; boot(); }
+function entrarComo(pessoaId){ sessao={papel:'pessoa', pessoaId}; saveSessao(); state.view='tutorial'; state.plano=null; boot(); }
 
 /* ---------- o perfil de quem esta logado ---------- */
 function meuPerfil(){ const p=pessoaSessao(); return p ? perfilAcessoDe(p) : null; }
@@ -1289,7 +1289,7 @@ function tabsDoPapel(){
   if(ehGA()) return vis.filter(v => v.id!=='dados' && v.id!=='competencias' && v.id!=='cursos');
   // Pessoa da equipe: nao importa catalogo. Propoe acoes uma a uma, na aba Pessoas,
   // com todos os campos e link, e a proposta sobe para decisao e validacao.
-  return vis.filter(v => ['dashboard','entregas','jornadas','pessoas','validacao','assistente','relatorios','tutorial','feedback'].includes(v.id));
+  return vis.filter(v => ['dashboard','entregas','jornadas','pessoas','validacao','assistente','relatorios'].includes(v.id));
 }
 function renderTabs(){
   if(!pessoaSessao()){ document.getElementById('tabs').innerHTML=''; return; }
@@ -5138,46 +5138,26 @@ function viewTutorial(){
     ],
   };
   const passos = PASSOS[perfil];
+  const primeiroNome = (pessoaSessao() && pessoaSessao().nome) ? pessoaSessao().nome.split(' ')[0] : '';
   el.innerHTML = `
-  <div class="sec-head"><div class="grow">
-    <div class="eyebrow">Tutorial</div>
-    <h2>Como usar, no perfil ${esc(NOME[perfil])}</h2>
-    <p>Um roteiro curto para o teste. Você pode trocar de perfil na barra do topo e ver o tutorial de cada um.</p>
-  </div></div>
+  <div class="card" style="margin-bottom:14px;border-color:var(--brand);background:var(--brand-soft)">
+    <div class="card-row" style="align-items:flex-start;gap:14px;flex-wrap:wrap">
+      <div class="grow" style="min-width:240px">
+        <div class="eyebrow">Bem-vindo${primeiroNome?', '+esc(primeiroNome):''}</div>
+        <h2 style="margin:2px 0 4px">Um tour rápido pelo perfil ${esc(NOME[perfil])}</h2>
+        <p class="meta" style="margin:0">É a sua primeira vez aqui. São cinco passos, menos de dois minutos. Você pode pular e ir direto para a ferramenta quando quiser.</p>
+      </div>
+      <button class="btn ghost" data-act="pular-tutorial">Pular e ir para a ferramenta</button>
+    </div>
+  </div>
   ${passos.map((p,i)=>`<div class="card" style="margin-bottom:12px">
     <div class="card-row"><h3 style="margin:0"><span class="chip plain" style="margin-right:8px">${i+1}</span>${esc(p[0])}</h3></div>
     <p class="meta" style="margin-top:6px">${esc(p[1])}</p>
   </div>`).join('')}
-  <div class="callout" style="margin-top:6px">Terminou de explorar? Conte pra gente como foi na aba <b>Feedback</b>. São poucas perguntas, e o que você achou confuso vale ouro.</div>`;
-}
-
-/* =========================================================================
-   FEEDBACK  (funil para o formulário externo; canal único, respostas organizadas)
-   ========================================================================= */
-const FEEDBACK_URL = 'https://form.typeform.com/to/T7VIcEwd';
-const FEEDBACK_ITENS = [
-  ['Pontos positivos', 'O que funcionou bem, fez sentido ou te ajudou.'],
-  ['Pontos negativos', 'O que não funcionou, onde você travou ou se irritou, e o que você mudaria para melhorar.'],
-  ['Dúvidas', 'O que ficou confuso, o que você não entendeu ou não teve certeza.'],
-  ['Sugestões', 'Ideias novas, coisas que ainda não existem aqui e você acha que fariam falta.'],
-];
-function viewFeedback(){
-  el.innerHTML = `
-  <div class="sec-head"><div class="grow">
-    <div class="eyebrow">Feedback</div>
-    <h2>Conte como foi testar</h2>
-    <p>São quatro perguntas abertas, uns três minutos. O que te incomodou é o que mais ajuda. O formulário abre em outra aba.</p>
-  </div></div>
-  <div class="card">
-    <p class="meta" style="margin:0 0 12px">O que a gente quer ouvir:</p>
-    ${FEEDBACK_ITENS.map(it=>`<div class="comp-row" style="align-items:flex-start">
-      <div><b>${esc(it[0])}</b><div class="meta" style="margin-top:2px">${esc(it[1])}</div></div>
-    </div>`).join('')}
-    <div class="form-actions" style="margin-top:14px">
-      <a class="btn primary" href="${FEEDBACK_URL}" target="_blank" rel="noopener">${icon('link')} Abrir o formulário de feedback</a>
-    </div>
-    <p class="table-note" style="margin-top:10px">Logo no começo, o formulário pergunta qual perfil você testou. Marque todos os que você experimentou.</p>
-  </div>`;
+  <div class="form-actions" style="margin-top:8px">
+    <button class="btn primary" data-act="pular-tutorial">Começar a usar a ferramenta</button>
+  </div>
+  <p class="table-note" style="margin-top:12px">Pode rever este tutorial a qualquer momento no botão <b>Tutorial</b>, lá no topo. E quando terminar de explorar, conte como foi no botão <b>Dar feedback</b>, ao lado. Trocando de usuário, o tutorial do outro perfil abre de novo.</p>`;
 }
 
 /* =========================================================================
@@ -5250,6 +5230,7 @@ document.addEventListener('click', e => {
     'assist-modo':()=>{ state.assistMode = btn.dataset.m || 'entrega'; render(); },
     'preencher-proposta-ia':()=>{ preencherPropostaDaIA(val('ia-resposta')); },
     'criar-jornada-ia':()=>{ const ents=entregasVisiveis().filter(e=>e.status!=='pendente'); const eid=(state.assistEntrega && ents.some(e=>e.id===state.assistEntrega))?state.assistEntrega:((ents[0]&&ents[0].id)||''); criarJornadaDaIA(val('ia-resposta'), eid); },
+    'pular-tutorial':()=>{ go('dashboard'); },
     'add-tarefa':()=>editEntregaBuffer(b=>b.tarefas.push({verbo:'',objeto:''})),
     'rm-tarefa':()=>editEntregaBuffer(b=>b.tarefas.splice(+btn.dataset.i,1)),
     'add-comp':()=>addCompToBuffer(),
@@ -6109,31 +6090,10 @@ function seed(){
   save();
 }
 
-/* ---------- ajuda ---------- */
+/* ---------- atalho do tutorial no cabeçalho ---------- */
 document.getElementById('btn-help').addEventListener('click',()=>{
-  window.alert(
-`Como funciona
-
-Papéis (modo degustação): entre como Gestão para montar o programa, ou como Pessoa para avaliar suas competências. Troque de papel quando quiser.
-
-1. Entregas — cadastre a entrega e as até 6 competências. A Gestão define o nível necessário de cada uma. Entrega criada por uma Pessoa fica pendente até a Gestão aprovar.
-2. Jornadas — agrupe entregas, defina o perfil e a responsabilidade (RACI por entrega) e os eventos de aprendizagem, marcando as competências que cada um desenvolve.
-3. Pessoas — cada pessoa marca o nível que tem em cada competência. Do nível 3 em diante, isso exige evidência: um curso com o instrumento certo (via aprendizagem) ou um trabalho real validado (via prática). O atual é o maior nível com evidência validada.
-4. Cursos — importe o catálogo da EVG (CSV) e o sistema casa cursos com as competências por palavra-chave. Remova o que não serve e adicione o que faltou.
-5. Painel — mostra as maiores lacunas, quem precisa de desenvolvimento e as evidências a validar.
-
-Níveis (taxonomia vertical), da base ao topo:
-0 Nenhuma · 1 Conscientização · 2 Interação · 3 Colaboração · 4 Aplicação · 5 Replicação
-A definição de cada nível está em "O que significa cada nível", nas abas Pessoas e Jornadas.
-
-Teto do curso: cada evento leva só até um nível, pelo instrumento de avaliação. Passivo vai até Conscientização; quiz até Interação; prova ou simulação até Colaboração; trabalho ou projeto até Aplicação; estágio de docência até Replicação. Concluir um curso nunca leva além do teto dele. Chegar em Aplicação ou Replicação pela prática exige validação.
-
-Quem valida a competência: níveis 1 e 2 são autodeclaração. No nível 3, um par da mesma entrega ou a chefia. No nível 4, o Verificador da entrega, por competência, com o Aprovador/Signatário podendo validar por autoridade. No nível 5, o coordenador do curso, com base na avaliação dos discentes. Chefia formal é Aprovador/Signatário automático nas entregas da sua área.
-
-RACI (papel do perfil na entrega):
-R Responsável · A Aprovador · C Consultado · I Informado
-
-Metodologia de Rodrigo Mota Narcizo — Rede Conexão Inovação Pública. Licença CC BY-NC-SA 4.0.`);
+  if(!pessoaSessao()){ toast('Escolha um usuário primeiro'); return; }
+  go('tutorial');
 });
 
 /* ---------- boot ---------- */
