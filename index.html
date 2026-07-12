@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Sistema para Gestão de Competências e Jornadas de Aprendizagem
-  Protótipo versão 0.43.3, de 11/07/2026.
+  Protótipo versão 0.43.4, de 12/07/2026.
   Metodologia e ferramenta criada por Rodrigo Mota Narcizo para a rede Conexão Inovação Pública.
   Licenciado sob CC BY-NC-SA 4.0. Contato: rede@conexaoinovacaopublica.org
   ATENÇÃO: versão protótipo, em validação. Não usar como sistema de produção.
@@ -385,7 +385,7 @@
 <script>
 "use strict";
 /* fonte única da versão: o rodapé é renderizado daqui, para a data não travar */
-const APP_VERSAO = '0.43.3';
+const APP_VERSAO = '0.43.4';
 const APP_DATA   = '2026-07-10'; // data desta versão
 /* =========================================================================
    Gestão de Competências ancorada em Entregas
@@ -1311,11 +1311,8 @@ function viewWelcome(){
   const lista = [...store.pessoas].sort((a,b)=>rotuloLogin(a).localeCompare(rotuloLogin(b),'pt-BR'));
   el.innerHTML = `
   <div class="entrada">
-    <div class="entrada-marca">
-      <div class="sec-label">Rede Conexão Inovação Pública</div>
-      <h2>Competências ancoradas em entregas</h2>
-      <p class="entrada-tese">Esta ferramenta não conta cursos concluídos. Ela mostra quais entregas estão
-        expostas por falta de competência comprovada, e o que ainda não tem lastro.</p>
+    <div class="callout" style="border-color:var(--brand);background:var(--brand-soft);margin-bottom:20px">
+      <b>Este é um protótipo.</b> Para testar, escolha um perfil ou nome abaixo. Não informe seus dados pessoais.
     </div>
 
     ${temPessoas? `
@@ -1334,8 +1331,9 @@ function viewWelcome(){
     : `<p class="meta" style="margin-top:22px">Nenhuma pessoa cadastrada.</p>
        ${store.entregas.length===0?`<p style="margin-top:14px"><button class="btn" data-act="seed">Carregar o exemplo</button></p>`:''}`}
 
-    <p class="entrada-nota">Protótipo sem autenticação. Escolher um nome equivale a entrar como ele,
-      e a separação entre perfis é de desenho, não de segurança.</p>
+    <div class="callout" style="margin-top:22px">
+      Ao terminar de testar, clique em <b>Dar feedback</b>, no botão do topo da tela. Precisamos saber o que melhorar.
+    </div>
   </div>`;
 }
 
